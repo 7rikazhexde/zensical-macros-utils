@@ -8,15 +8,17 @@ name: Dependabot Metadata
 # decision is better informed (see also dependency-review.yml + the `cooldown`
 # in dependabot.yml).
 #
-# Why pull_request_target (and why it is safe here):
-# Dependabot PRs run with a read-only GITHUB_TOKEN under the normal `pull_request`
-# trigger, so they cannot add labels. `pull_request_target` runs in the context of
-# the base repo with a writable token, which is required to label the PR. It is
-# safe because this job NEVER checks out or executes the PR's code - it only reads
-# Dependabot's own metadata and calls the labels API.
+# Why pull_request (not pull_request_target):
+# Since 2026-12-02 GitHub blocks `pull_request_target` by default in public
+# repositories (runs end in `startup_failure`). Workflows triggered by Dependabot
+# under the normal `pull_request` event get a read-only GITHUB_TOKEN by default,
+# but the `permissions` block below raises it to `pull-requests: write`, which is
+# enough to label the PR. Dependabot branches live in this repository (not a
+# fork), so the elevated token is honoured. This job NEVER checks out or executes
+# the PR's code - it only reads Dependabot's own metadata and calls the labels API.
 
 on:
-  pull_request_target:
+  pull_request:
     branches:
       - main
 

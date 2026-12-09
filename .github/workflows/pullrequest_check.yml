@@ -47,7 +47,7 @@ jobs:
 
       - name: Set variables from JSON
         id: json2vars
-        uses: 7rikazhexde/json2vars-setter@276833ee67cf42943cf599d2b29f775f4d33694f # v1.13.0
+        uses: 7rikazhexde/json2vars-setter@b783f0f3f03c65a6a4477821883b5d66339cbba0 # v2.2.0
         with:
           json-file: .github/json2vars-setter/matrix.json
 

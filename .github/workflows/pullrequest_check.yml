@@ -19,8 +19,9 @@ name: PR Check (Except Dependabot)
 # 12. テスト結果とカバレッジレポートの生成
 # 13. テスト結果の確認と警告の表示
 # 14. ジョブサマリーの作成
-# 15. 全テストの結果確認
-# 16. Discord Webhookの送信
+# 15. Jest (JavaScript) テストの実行 (ubuntu-latest のみ, pnpm, カバレッジ100%)
+# 16. 全テストの結果確認 (pytest と Jest)
+# 17. Discord Webhookの送信
 
 on:
   pull_request:
@@ -96,7 +97,7 @@ jobs:
       contents: write
       pull-requests: write
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
@@ -164,19 +165,44 @@ jobs:
         run: |
           echo -e ${{ steps.coverageComment.outputs.summaryReport }} >> "$GITHUB_STEP_SUMMARY"
 
+  test_js:
+    # Jest tests for the bundled JavaScript (x-twitter-widget.js).
+    # Coverage must stay at 100% (enforced by jest.coverageThreshold).
+    # One OS is enough: the JS runs in jsdom and has no OS-specific code.
+    if: github.actor != 'dependabot[bot]' && !startsWith(github.event.pull_request.title, 'Bump version')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install pnpm
+        # Version is read from package.json#packageManager.
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22" # keep in sync with mise.toml
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Run Jest with coverage
+        run: pnpm test --coverage
+
   check_all_tests:
-    needs: test
+    needs: [test, test_js]
     runs-on: ubuntu-latest
     if: github.actor != 'dependabot[bot]' && !startsWith(github.event.pull_request.title, 'Bump version')
     steps:
       - name: Check test results
-        if: contains(needs.test.result, 'failure')
+        if: needs.test.result == 'failure' || needs.test_js.result == 'failure'
         run: |
           echo "Some tests failed. Please check the test results and fix any issues before merging."
           exit 1
 
   send_notification:
-    needs: [test, check_all_tests]
+    needs: [test, test_js, check_all_tests]
     runs-on: ubuntu-latest
     if: github.actor != 'dependabot[bot]' && !startsWith(github.event.pull_request.title, 'Bump version')
     steps:
@@ -187,7 +213,7 @@ jobs:
           WORKFLOW_ACTOR: ${{ github.actor }}
         run: |
           workflow_url="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-          status="${{ contains(needs.test.result, 'failure') && 'FAILED ❌' || 'SUCCESS ✅' }}"
+          status="${{ (needs.test.result == 'failure' || needs.test_js.result == 'failure') && 'FAILED ❌' || 'SUCCESS ✅' }}"
 
           message="## PR Check Completed
 
@@ -202,7 +228,7 @@ jobs:
           json_payload=$(jq -n \
             --arg title "${{ github.workflow }} - PR Check Status" \
             --arg description "$message" \
-            --argjson color "${{ contains(needs.test.result, 'failure') && '16711680' || '65280' }}" \
+            --argjson color "${{ (needs.test.result == 'failure' || needs.test_js.result == 'failure') && '16711680' || '65280' }}" \
             --arg timestamp "$timestamp" \
             '{
               "embeds": [

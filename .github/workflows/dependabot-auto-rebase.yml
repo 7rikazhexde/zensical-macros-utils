@@ -2,7 +2,7 @@ name: Auto-rebase Dependabot PRs
 
 # Why this exists:
 # When one PR is merged into main, every other open PR falls behind main. For
-# Dependabot PRs this usually means a conflict on a lockfile (package-lock.json /
+# Dependabot PRs this usually means a conflict on a lockfile (pnpm-lock.yaml /
 # uv.lock), so the remaining PRs can no longer be merged without a manual rebase.
 # This workflow asks Dependabot to rebase each of its still-open PRs whenever main
 # advances (or on demand), so you only ever have to click "Merge" - never rebase

@@ -4,19 +4,20 @@ Thanks for your interest in contributing!
 
 ## Development environment
 
-This project uses [uv](https://docs.astral.sh/uv/) for Python and npm for the
-JavaScript (Jest) tests.
+This project uses [uv](https://docs.astral.sh/uv/) for Python and [pnpm](https://pnpm.io/) for the
+JavaScript (Jest) tests. Node.js and pnpm versions are pinned in `mise.toml`
+(run `mise install`) and `package.json#packageManager`.
 
 ```sh
 uv sync          # Python dependencies (creates .venv)
-npm install      # JavaScript test dependencies
+pnpm install     # JavaScript test dependencies
 ```
 
 - **Code style**: ruff (lint + format) and mypy (`disallow_untyped_defs = true`),
   enforced via pre-commit. Run `pre-commit run --all-files` before pushing.
 - **Tests**: pytest and Jest, both kept at **100% coverage**.
   - Python: `uv run python scripts/run_tests.py --report term`
-  - JavaScript: `npm test -- --coverage`
+  - JavaScript: `pnpm test --coverage`
 - **Branching**: use a `type/short-description` branch name, e.g.
   `fix/twitter-card-duplicate`, `docs/add-config-examples`, `ci/semantic-release`.
 - **Pull requests**: keep one focused change per PR.

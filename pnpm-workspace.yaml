@@ -1,0 +1,17 @@
+# pnpm settings (pnpm ignores the "overrides" field of package.json).
+
+# Force patched releases of vulnerable dev-only transitive dependencies
+# (Jest / jsdom toolchain). Keep the majors that Jest resolves today.
+overrides:
+  cross-spawn: ^7.1.1
+  glob: ^14.0.6
+  minimatch: ^11.0.8
+
+# Supply-chain hardening: do not install releases published less than 3 days
+# ago (in minutes), matching the Dependabot cooldown for patch updates.
+minimumReleaseAge: 4320
+
+# Dependency lifecycle scripts are blocked by default. @parcel/watcher only
+# builds a native watcher from source as a fallback; Jest runs without it.
+allowBuilds:
+  '@parcel/watcher': false

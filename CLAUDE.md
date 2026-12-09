@@ -8,11 +8,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Development Setup
 
-This project uses [uv](https://docs.astral.sh/uv/) for Python dependency management and Node.js/npm for JavaScript testing.
+This project uses [uv](https://docs.astral.sh/uv/) for Python dependency management and Node.js/[pnpm](https://pnpm.io/) for JavaScript testing.
+Node.js and pnpm versions are pinned in `mise.toml` (`mise install`).
 
 ```sh
 uv sync                 # Install Python dependencies (creates .venv)
-npm install             # Install JavaScript test dependencies
+pnpm install            # Install JavaScript test dependencies
 ```
 
 ## Commands
@@ -40,9 +41,9 @@ Coverage requirement: **100%** for both pytest and Jest, enforced on PRs
 ### JavaScript Tests
 
 ```sh
-npm test                # Run Jest tests once
-npm run test:watch      # Watch mode
-npm run test:coverage   # With coverage
+pnpm test               # Run Jest tests once
+pnpm test:watch         # Watch mode
+pnpm test:coverage      # With coverage
 ```
 
 ### Docs (local preview)
@@ -84,6 +85,10 @@ Releasing is two steps (the PyPI token never lives in CI):
 Dependabot PRs are gated by `dependency-review.yml`, labelled by
 `dependabot-metadata.yml`, and kept current by `dependabot-auto-rebase.yml`;
 merging stays manual. All GitHub Actions are pinned to commit SHAs.
+
+pnpm settings live in `pnpm-workspace.yaml` (not `package.json`): `overrides`
+for patched transitive deps, `minimumReleaseAge` (3-day cooldown) and
+`allowBuilds` (dependency lifecycle scripts are blocked unless allowed).
 
 ## Architecture
 

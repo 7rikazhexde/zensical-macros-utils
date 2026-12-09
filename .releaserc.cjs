@@ -59,7 +59,9 @@ module.exports = {
     [
       "@semantic-release/exec",
       {
-        // Bump pyproject.toml (uv), keep package.json (jest devDeps) in step,
+        // Bump pyproject.toml (uv), keep package.json (jest devDeps) in step
+        // (`npm version` only rewrites package.json; pnpm-lock.yaml does not
+        // record the root version, so it needs no update),
         // then refresh the lockfile so uv.lock records the new version.
         prepareCmd:
           "uv version --no-sync ${nextRelease.version} && npm version ${nextRelease.version} --no-git-tag-version --no-commit-hooks --allow-same-version && uv lock",
@@ -77,7 +79,6 @@ module.exports = {
         assets: [
           "pyproject.toml",
           "package.json",
-          "package-lock.json",
           "uv.lock",
           "CHANGELOG.md",
         ],
